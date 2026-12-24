@@ -1,0 +1,241 @@
+{
+  "directionKeywords": [
+    "应用",
+    "开发",
+    "研发",
+    "软件",
+    "java",
+    "python",
+    "算法",
+    "后端",
+    "全栈",
+    "agent",
+    "大模型",
+    "AI",
+    "智能体",
+    "vibe coding"
+  ],
+  "cardPassWords": [
+    "2027届",
+    "2026届",
+    "27届",
+    "26届",
+    "985",
+    "211",
+    "硕士",
+    "博士",
+    "C++",
+    "算法研究",
+    "纯前端",
+    "硬件",
+    "嵌入式",
+    "测试岗",
+    "软件测试",
+    "测试开发",
+    "运营",
+    "内容",
+    "运维",
+    "网安",
+    "网络安全",
+    "数据",
+    "分析",
+    "FDE",
+    "安全",
+    "产品经理",
+    "管理",
+    "前端",
+    "设计",
+    "招聘"
+  ],
+  "hrActiveStatus": [
+    "在线",
+    "刚刚活跃",
+    "今日活跃"
+  ],
+  "bonusKeywords": [
+    {
+      "name": "Spring Cloud",
+      "aliases": [
+        "Nacos",
+        "OpenFeign",
+        "Sentinel",
+        "Seata",
+        "Gateway",
+        "网关",
+        "SpringCloud"
+      ],
+      "weight": 1
+    },
+    {
+      "name": "微服务",
+      "aliases": [
+        "分布式"
+      ],
+      "weight": 1
+    },
+    {
+      "name": "Redis",
+      "aliases": [
+        "分布式缓存",
+        "分布式锁",
+        "缓存"
+      ],
+      "weight": 1
+    },
+    {
+      "name": "RabbitMQ",
+      "aliases": [
+        "MQ",
+        "消息队列",
+        "延迟消息"
+      ],
+      "weight": 1
+    },
+    {
+      "name": "MySQL",
+      "aliases": [
+        "关系型数据库"
+      ],
+      "weight": 1
+    },
+    {
+      "name": "Elasticsearch",
+      "aliases": [
+        "全文检索",
+        "搜索引擎"
+      ],
+      "weight": 1
+    },
+    {
+      "name": "MyBatis",
+      "aliases": [
+        "MyBatisPlus"
+      ],
+      "weight": 1
+    },
+    {
+      "name": "Java",
+      "aliases": [
+        "Spring Boot",
+        "SpringBoot",
+        "JWT",
+        "Spring Security",
+        "Spring MVC",
+        "SpringMVC"
+      ],
+      "weight": 2
+    },
+    {
+      "name": "IoT",
+      "aliases": [
+        "物联网",
+        "设备接入",
+        "华为云",
+        "IoTDA"
+      ],
+      "weight": 1
+    },
+    {
+      "name": "Docker",
+      "aliases": [
+        "容器"
+      ],
+      "weight": 1
+    },
+    {
+      "name": "大模型",
+      "aliases": [
+        "LLM",
+        "LLMs",
+        "Prompt",
+        "提示词",
+        "提示工程",
+        "大语言模型",
+        "AIGC",
+        "生成式AI"
+      ],
+      "weight": 2
+    },
+    {
+      "name": "Agent",
+      "aliases": [
+        "智能体",
+        "AI Agent",
+        "AI Agents",
+        "Agentic",
+        "Function Calling",
+        "Tool Calling",
+        "MCP",
+        "工具调用"
+      ],
+      "weight": 2
+    },
+    {
+      "name": "检索增强",
+      "aliases": [
+        "RAG",
+        "知识库问答",
+        "检索增强生成"
+      ],
+      "weight": 2
+    },
+    {
+      "name": "LangChain",
+      "aliases": [
+        "LangGraph"
+      ],
+      "weight": 2
+    },
+    {
+      "name": "Embedding",
+      "aliases": [
+        "向量",
+        "Embeddings"
+      ],
+      "weight": 2
+    },
+    {
+      "name": "重排",
+      "aliases": [
+        "rerank",
+        "reranking",
+        "RRF",
+        "cross-encoder",
+        "cross encoder",
+        "交叉编码",
+        "BM25"
+      ],
+      "weight": 1
+    },
+    {
+      "name": "Python",
+      "aliases": [
+        "FastAPI",
+        "SSE"
+      ],
+      "weight": 1
+    },
+    {
+      "name": "多线程",
+      "aliases": [
+        "线程池",
+        "并发",
+        "JUC"
+      ],
+      "weight": 1
+    },
+    {
+      "name": "定时任务",
+      "aliases": [
+        "Quartz",
+        "Scheduled"
+      ],
+      "weight": 1
+    }
+  ],
+  "minDailySalary": 200,
+  "maxDaysPerWeek": 5,
+  "maxMonths": 6,
+  "bonusThreshold": 4,
+  "detailPassEnabled": false
+}

@@ -13,3 +13,12 @@ Thumbs.db
 # 别把带 Key 的备份传上来
 *.backup.js
 *.env
+
+/android-job-scout/build/
+**/evidence-*/
+*.iml
+*.apk
+*.idsig
+*.keystore
+*.jks
+local.properties
