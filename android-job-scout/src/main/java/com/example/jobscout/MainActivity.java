@@ -20,7 +20,9 @@ public class MainActivity extends Activity {
         super.onCreate(b); prefs = getSharedPreferences("scout", MODE_PRIVATE);
         LinearLayout box = new LinearLayout(this); box.setOrientation(1); box.setPadding(32,32,32,32); box.setFocusableInTouchMode(true); box.requestFocus();
         ScrollView scroll = new ScrollView(this); scroll.addView(box); setContentView(scroll);
-        TextView title = new TextView(this); title.setText("岗位筛选助手 · 测试版"); title.setTextSize(24); box.addView(title);
+        TextView title = new TextView(this); try {
+            title.setText("岗位筛选助手 · "+getPackageManager().getPackageInfo(getPackageName(),0).versionName);
+        } catch(android.content.pm.PackageManager.NameNotFoundException e) { title.setText("岗位筛选助手"); } title.setTextSize(24); box.addView(title);
         TextView info = new TextView(this); info.setText("开启自动收藏后处理筛选通过的岗位；开启连续筛选后自动遍历推荐列表。数值和结果仅保存在本机。实习僧请先打开推荐职位，因无 HR 活跃字段，仅按日薪、出勤、时长、方向、排除词和详情加分筛选。应届生求职先打开首页职位列表，智联招聘先打开实习推荐列表，竖屏并同时开启两个开关，否则只读一次。"); box.addView(info);
         TextView platformLabel = new TextView(this); platformLabel.setText("选择平台"); box.addView(platformLabel);
         Spinner platformChoice = new Spinner(this); String[] labels = {"BOSS直聘", "实习僧", "智联招聘", "应届生求职"};

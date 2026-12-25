@@ -101,6 +101,27 @@ public class ShixisengReviewTest extends ShixisengParserTest {
             check(ShixisengReview.expandX(real,2322)>0);
             image(dir+"/miNext",State.FILLED);
         }
+        if (args.length>2) {
+            String dir=args[2];
+            ShixisengParser.Snapshot top=snapshot(xml(dir+"/top.xml").getDocumentElement());
+            ShixisengParser.Snapshot down=snapshot(xml(dir+"/down.xml").getDocumentElement());
+            ShixisengParser.Snapshot back=snapshot(xml(dir+"/backtop.xml").getDocumentElement());
+            check(top.unique("tv_light_spot_title").isEmpty());
+            check(down.unique("tv_position").isEmpty());
+            check("职位亮点".equals(down.unique("tv_light_spot_title")));
+            String body=top.unique("tv_position_detail");
+            check(body.length()>1300 && body.equals(down.unique("tv_position_detail")));
+            check(body.equals(back.unique("tv_position_detail")));
+            check(top.unique("tv_position").equals(back.unique("tv_position")));
+            check(top.unique("tv_company").equals(back.unique("tv_company")));
+            Screening.Config config=Defaults.create();
+            config.detailExclusionsEnabled=true;
+            config.detailExclusions.clear();
+            config.detailExclusions.add(body.substring(body.length()-8));
+            check(Screening.detail(config,body).decision==Screening.Decision.REJECT);
+            image(dir+"/retry2",State.EMPTY);
+            image(dir+"/retry3",State.FILLED);
+        }
         System.out.println("ShixisengReviewTest passed");
     }
 }

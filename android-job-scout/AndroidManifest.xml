@@ -1,4 +1,4 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.example.jobscout" android:versionCode="12" android:versionName="1.5.1">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.example.jobscout" android:versionCode="14" android:versionName="1.5.3">
     <uses-sdk android:minSdkVersion="30" android:targetSdkVersion="35" />
     <queries><package android:name="com.hpbr.bosszhipin" /><package android:name="com.shixiseng.activity" /><package android:name="com.zhaopin.social" /><package android:name="com.yjs.android" /></queries>
     <application android:label="岗位筛选助手" android:theme="@android:style/Theme.Material.Light.NoActionBar" android:allowBackup="false" android:debuggable="true">

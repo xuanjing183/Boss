@@ -27,6 +27,9 @@ final class ShixisengRun {
     private boolean closed,waiting,clicked,entered;
     private String page,key,lastScroll,version="";
     private String prefix;
+    private ShixisengNodes longDetail;
+    private boolean returning,verifiedEnd;
+    private int detailMoves;
     private int stagnant;
     private ShixisengParser.Job job;
     private ShixisengReview review;
@@ -69,8 +72,14 @@ final class ShixisengRun {
     }
     void disconnect() { pause("服务已断开"); closed=true; }
     private void pause(String reason) {
-        if (current()) p.edit().putString("runState","PAUSED").putString("stateReason","实习僧："+reason+
-            (clicked?"，已尝试点击一次，请核对收藏列表":"")).commit();
+        if (!current()) return;
+        String message=reason+(clicked?"，已尝试点击一次，请核对收藏列表":"");
+        SharedPreferences.Editor edit=p.edit().putString("runState","PAUSED").putString("stateReason","实习僧："+message);
+        if (job!=null && phase!=Phase.LIST) edit.putString("lastResult",label(job)+"\n暂停 · "+message);
+        edit.commit();
+    }
+    private String label(ShixisengParser.Job item) {
+        return "实习僧 · "+item.title+" · "+item.company+" · "+item.salary;
     }
     private boolean record(ShixisengParser.Job item,String status,String reason,boolean added) {
         if (!current()) return false;
@@ -117,8 +126,35 @@ final class ShixisengRun {
         job=fresh.job;
         if (c.job==null || !ShixisengReview.id(cfg,job).equals(ShixisengReview.id(cfg,c.job))
                 || !ok() || !fresh.node.performAction(AccessibilityNodeInfo.ACTION_CLICK)) { pause("打开岗位失败"); return; }
+        p.edit().putString("lastResult",label(job)+"\n正在核对详情").apply();
         key=null; prefix=null;
+        longDetail=null; verifiedEnd=false; returning=false; detailMoves=0;
         transition(Phase.OPENING,1500);
+    }
+    // A clipped TextView still exposes its entire text. Verify the same text at
+    // the following section, then return to the title before any heart action.
+    private void verifyEnd(AccessibilityNodeInfo root,long now) {
+        AccessibilityNodeInfo body=bodyNode(root);
+        if (root.getWindowId()!=longDetail.heart.getWindowId() || !sameBody(body,longDetail.body)) {
+            pause("滚动后职位正文或窗口变化"); return;
+        }
+        if (returning && top(root)) {
+            ShixisengNodes again=read(root,job,cfg);
+            if (again==null || !again.key.equals(longDetail.key)) { pause("返回顶部后岗位变化"); return; }
+            verifiedEnd=true;
+            longDetail=null;
+            key=again.key;
+            next=now+500;
+            return;
+        }
+        if (!returning && followsBody(root,body)) returning=true;
+        if (++detailMoves>10) { pause("未能核实长正文末尾或返回顶部"); return; }
+        Path path=new Path();
+        path.moveTo(1100,returning?600:2250);
+        path.lineTo(1100,returning?2650:1350);
+        next=now+1350;
+        if (!ok() || !service.dispatchGesture(new GestureDescription.Builder().addStroke(
+                new GestureDescription.StrokeDescription(path,0,650)).build(),null,null)) pause("详情滚动失败");
     }
     void tick() {
         try {
@@ -130,6 +166,7 @@ final class ShixisengRun {
             next=now+450;
             if (bounds(n).width()!=2400 || bounds(n).height()!=3392) { pause("请使用平板竖屏"); return; }
             if (phase==Phase.LIST) { list(n); return; }
+            if (longDetail!=null) { verifyEnd(n,now); return; }
             ShixisengNodes d=read(n,job,cfg);
             if (d==null) {
                 if (phase==Phase.OPENING && now<deadline-14000) return;
@@ -150,6 +187,12 @@ final class ShixisengRun {
                 }
                 if (d.result.decision==Screening.Decision.UNKNOWN) { pause(d.result.reason); return; }
                 if (key==null) { key=d.key; return; }
+                if (!d.endVisible && !verifiedEnd) {
+                    longDetail=d;
+                    p.edit().putString("lastResult",label(job)+"\n正在核对长正文末尾").apply();
+                    verifyEnd(n,now);
+                    return;
+                }
                 if (d.result.decision==Screening.Decision.REJECT) {
                     if (record(job,"不通过","详情："+d.result.reason,false)) transition(Phase.BACK,500);
                     return;
@@ -178,7 +221,7 @@ final class ShixisengRun {
                     b.getPixels(row,0,rect.width(),rect.left,rect.bottom-60,rect.width(),60);
                     int x=ShixisengReview.expandX(row,rect.width());
                     ShixisengNodes d=read(root(),job,cfg);
-                    if (x<0 || d==null || !before.key.equals(d.key) || !ok() || SystemClock.elapsedRealtime()-now>1500) {
+                    if (x<0 || d==null || !before.description.equals(d.description) || !before.key.equals(d.key) || !ok() || SystemClock.elapsedRealtime()-now>1500) {
                         pause("展开链接变化"); return;
                     }
                     Path path=new Path();
@@ -207,7 +250,7 @@ final class ShixisengRun {
                     if (!ok()) return;
                     State state=sample(shot);
                     ShixisengNodes d=read(root(),job,cfg);
-                    if (!ok() || SystemClock.elapsedRealtime()-now>1500 || d==null || !key.equals(d.key)
+                    if (!ok() || SystemClock.elapsedRealtime()-now>1500 || d==null || (!d.endVisible && !verifiedEnd) || !key.equals(d.key)
                             || d.result.decision!=Screening.Decision.PASS || state==State.UNKNOWN) {
                         pause("岗位或图标无法确认"); return;
                     }

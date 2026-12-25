@@ -32,6 +32,7 @@ final class ZhaopinFlow {
     private int stagnant, window, selected, collapsed;
     private Appearance first;
     private ZhaopinRun run;
+    private ZhaopinIdentity.InitialDetail initial;
     private List<Candidate> cards;
     private Candidate job;
 
@@ -101,13 +102,23 @@ final class ZhaopinFlow {
             }
             if(step==Step.LIST) { scan(root); return; }
             Detail d=ZhaopinAdapter.read(PKG,VisibleTree.read(root,PKG)).detail;
-            if(d==null) return;
-            if(step==Step.DETAIL ? ZhaopinIdentity.access(cards,selected,d)==ZhaopinIdentity.Access.MISMATCH : !run.accepts(d)) {
+            boolean mismatch;
+            if(step==Step.DETAIL && initial!=null) {
+                ZhaopinIdentity.InitialDetail.Verdict verdict=initial.sample(cards,selected,d,now());
+                if(verdict==ZhaopinIdentity.InitialDetail.Verdict.WAIT) return;
+                mismatch=verdict==ZhaopinIdentity.InitialDetail.Verdict.CONFLICT;
+                initial=null;
+                window=root.getWindowId();
+                previous=d.description;
+            } else {
+                if(d==null) return;
+                mismatch=!run.accepts(d);
+            }
+            if(mismatch) {
                 pause("卡片与详情不匹配或重复。卡片 "+job.title+" / "+job.company+" / "+job.salary
                         +"，详情 "+d.title+" / "+d.company+" / "+d.client+" / "+d.salary);
                 return;
             }
-            if(step==Step.DETAIL && previous.isEmpty()) window=root.getWindowId();
             if(current()==null) { pause("窗口变化"); return; }
             if(step==Step.BACK) {
                 if(!valid() || !service.performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK)) { pause("返回失败"); return; }
@@ -179,6 +190,7 @@ final class ZhaopinFlow {
                     || !valid() || current()==null || !node.isEnabled() || !node.performAction(AccessibilityNodeInfo.ACTION_CLICK)) {
                 pause("卡片变化或打开失败"); return;
             }
+            initial=new ZhaopinIdentity.InitialDetail();
             previous=""; collapsed=0; first=null; clicked=false;
             transition(Step.DETAIL,1300); return;
         }

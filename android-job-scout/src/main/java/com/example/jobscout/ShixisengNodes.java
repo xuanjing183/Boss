@@ -97,8 +97,27 @@ final class ShixisengNodes {
     final AccessibilityNodeInfo heart;
     final String key,body;
     final Rect description;
+    final boolean endVisible;
+
+    static boolean followsBody(AccessibilityNodeInfo root,AccessibilityNodeInfo jd) {
+        AccessibilityNodeInfo next=one(root,"tv_light_spot_title");
+        if (next==null) next=one(root,"tv_delivery_title");
+        return next!=null && ("职位亮点".equals(text(next)) || "投递要求".equals(text(next)))
+                && bounds(jd).bottom<bounds(next).top;
+    }
+    static boolean top(AccessibilityNodeInfo root) {
+        AccessibilityNodeInfo title=one(root,"tv_position");
+        return title!=null && bounds(title).top>=250 && bounds(title).top<=270;
+    }
+    static AccessibilityNodeInfo bodyNode(AccessibilityNodeInfo root) {
+        return one(root,"tv_position_detail");
+    }
+    static boolean sameBody(AccessibilityNodeInfo jd,String body) {
+        return jd!=null && text(jd).equals(body);
+    }
     final Screening.Result result;
-    private ShixisengNodes(AccessibilityNodeInfo heart,String key,Screening.Result result,String body,Rect description) {
+    private ShixisengNodes(AccessibilityNodeInfo heart,String key,Screening.Result result,String body,Rect description,boolean endVisible) {
+        this.endVisible=endVisible;
         this.body=body; this.description=description;
         this.heart=heart;
         this.key=key;
@@ -121,15 +140,13 @@ final class ShixisengNodes {
             if (!valid(child) || text(child).isEmpty()) return null;
             fields[i]=text(child);
         }
-        AccessibilityNodeInfo jd=one(root,"tv_position_detail"), next=one(root,"tv_light_spot_title");
-        if (jd==null || jd.isClickable() || !"职位亮点".equals(text(next))
-                || bounds(jd).bottom>=bounds(next).top || !root.findAccessibilityNodeInfosByText("展开").isEmpty()
-                || !root.findAccessibilityNodeInfosByText("查看更多").isEmpty()) return null;
+        AccessibilityNodeInfo jd=bodyNode(root);
+        if (jd==null || jd.isClickable()) return null;
         Job job=detail(snapshot(root,"tv_position","tv_company","tv_salary","i_position_desc_container","tv_position_detail"));
         if (job==null) return null;
         String key=new JSONArray().put(root.getWindowId()).put(job.title).put(job.company)
                 .put(job.salary).put(new JSONArray(java.util.Arrays.asList(fields))).put(job.description)
-                .put(bounds(jd).toString()).toString();
-        return new ShixisengNodes(heart,key,ShixisengReview.review(cfg,card,job,fields),job.description,bounds(jd));
+                .toString();
+        return new ShixisengNodes(heart,key,ShixisengReview.review(cfg,card,job,fields),job.description,bounds(jd),followsBody(root,jd));
     }
 }
